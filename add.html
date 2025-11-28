@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>LapCompare – Laptop Comparison</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(270deg, #ff6ec4, #7873f5, #4ade80, #facc15);
+      background-size: 800% 800%;
+      animation: gradientShift 15s ease infinite;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    @keyframes gradientShift {
+      0% {background-position: 0% 50%;}
+      50% {background-position: 100% 50%;}
+      100% {background-position: 0% 50%;}
+    }
+    .container {
+      background: rgba(255,255,255,0.9);
+      margin-top: 40px;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+      width: 85%;
+      max-width: 950px;
+      backdrop-filter: blur(10px);
+      animation: fadeIn 1.2s ease-in-out;
+    }
+    h1 {
+      text-align: center;
+      font-size: 2.2em;
+      background: linear-gradient(90deg, #ff6ec4, #7873f5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 25px;
+    }
+    form {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    select, button {
+      padding: 12px 18px;
+      border-radius: 8px;
+      border: none;
+      font-size: 15px;
+      transition: all 0.4s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    select {
+      background: linear-gradient(135deg, #4ade80, #22d3ee);
+      color: #fff;
+    }
+    select:hover {
+      transform: scale(1.08);
+      filter: brightness(1.2);
+    }
+    button {
+      background: linear-gradient(135deg, #facc15, #f97316);
+      color: #fff;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      transform: scale(1.1);
+      filter: brightness(1.2);
+    }
+    table {
+      border-collapse: collapse;
+      margin: 30px auto 0;
+      width: 100%;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      animation: slideUp 1s ease;
+    }
+    td, th {
+      border: 1px solid #ddd;
+      padding: 14px;
+      text-align: center;
+      font-size: 16px;
+    }
+    th {
+      background: linear-gradient(135deg, #7873f5, #4ade80);
+      color: white;
+      font-size: 17px;
+    }
+    tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+    .highlight {
+      font-weight: bold;
+      color: #fff;
+      background: linear-gradient(135deg, #22d3ee, #4ade80);
+      box-shadow: 0 0 12px rgba(34,211,238,0.8);
+      border-radius: 6px;
+      transition: transform 0.3s ease;
+    }
+    .highlight:hover {
+      transform: scale(1.1);
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+    @keyframes slideUp {
+      from {opacity: 0; transform: translateY(40px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>LapCompare – Laptop Comparison</h1>
+    <form id="compareForm">
+      <select id="laptop1"></select>
+      <select id="laptop2"></select>
+      <button type="button" onclick="compareLaptops()">Compare</button>
+    </form>
+    <div id="result"></div>
+  </div>
+  <script>
+    const laptops = [
+      { name: "Dell XPS 13", cpu: "Intel i7", ram: 16, storage: 512, price: 1200 },
+      { name: "MacBook Air M2", cpu: "Apple M2", ram: 8, storage: 256, price: 999 },
+      { name: "HP Spectre x360", cpu: "Intel i5", ram: 8, storage: 512, price: 1100 },
+      { name: "Lenovo ThinkPad X1", cpu: "Intel i7", ram: 16, storage: 1024, price: 1400 }
+    ];
+    window.onload = () => {
+      const select1 = document.getElementById("laptop1");
+      const select2 = document.getElementById("laptop2");
+      laptops.forEach((laptop, index) => {
+        let option1 = new Option(laptop.name, index);
+        let option2 = new Option(laptop.name, index);
+        select1.add(option1);
+        select2.add(option2);
+      });
+    };
+    function compareLaptops() {
+      const index1 = document.getElementById("laptop1").value;
+      const index2 = document.getElementById("laptop2").value;
+      if (index1 === index2) {
+        alert("Please select two different laptops!");
+        return;
+      }
+      const laptop1 = laptops[index1];
+      const laptop2 = laptops[index2];
+      const resultDiv = document.getElementById("result");
+      resultDiv.innerHTML = "";
+      const table = document.createElement("table");
+      const header = table.insertRow();
+      header.insertCell().innerText = "Feature";
+      header.insertCell().innerText = laptop1.name;
+      header.insertCell().innerText = laptop2.name;
+      addRow(table, "CPU", laptop1.cpu, laptop2.cpu);
+      addRow(table, "RAM (GB)", laptop1.ram, laptop2.ram, true);
+      addRow(table, "Storage (GB)", laptop1.storage, laptop2.storage, true);
+      addRow(table, "Price ($)", laptop1.price, laptop2.price, false, true);
+      resultDiv.appendChild(table);
+    }
+    function addRow(table, feature, val1, val2, higherIsBetter=false, lowerIsBetter=false) {
+      let row = table.insertRow();
+      row.insertCell().innerText = feature;
+      let cell1 = row.insertCell();
+      let cell2 = row.insertCell();
+      cell1.innerText = val1;
+      cell2.innerText = val2;
+      if (higherIsBetter) {
+        if (val1 > val2) cell1.classList.add("highlight");
+        else if (val2 > val1) cell2.classList.add("highlight");
+      }
+      if (lowerIsBetter) {
+        if (val1 < val2) cell1.classList.add("highlight");
+        else if (val2 < val1) cell2.classList.add("highlight");
+      }
+    }
+  </script>
+</body>
+</html>
